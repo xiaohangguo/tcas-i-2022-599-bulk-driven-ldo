@@ -1,0 +1,32 @@
+* TB3: DC Load Sweep (0.6V and 0.4V)
+.include "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/design.ngspice"
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" cap_mim
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+
+.include "../ldo_core.inc"
+.temp 27
+
+Vin vin 0 DC 0.6
+Vref vref 0 DC 0.5
+Ibias ib 0 DC 1n
+Xdut vin 0 vref ib vout vout bd_cl_ldo
+Il vout 0 DC 1u
+Cl vout 0 10p
+
+Vin4 vin4 0 DC 0.4
+Vref4 vref4 0 DC 0.3
+Ibias4 ib4 0 DC 1n
+Xdut4 vin4 0 vref4 ib4 vout4 vout4 bd_cl_ldo
+Il4 vout4 0 DC 1u
+Cl4 vout4 0 10p
+
+.control
+set wr_vecnames
+dc Il 1u 1000u 5u
+wrdata ./dc_load_0p6v.txt v(vout) -i(Vin)
+dc Il4 1u 100u 1u
+wrdata ./dc_load_0p4v.txt v(vout4)
+quit
+.endc
+.end

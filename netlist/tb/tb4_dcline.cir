@@ -1,0 +1,26 @@
+* TB4: DC Line Sensitivity
+.include "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/design.ngspice"
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" cap_mim
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+
+.include "../ldo_core.inc"
+.temp 27
+
+Vin vin 0 DC 0.6
+Vref vref 0 DC 0.5
+Ibias1 ib1 0 DC 1n
+Xdut1 vin 0 vref ib1 vout1 vout1 bd_cl_ldo
+Il1 vout1 0 DC 100n
+
+Ibias2 ib2 0 DC 1n
+Xdut2 vin 0 vref ib2 vout2 vout2 bd_cl_ldo
+Il2 vout2 0 DC 500u
+
+.control
+set wr_vecnames
+dc Vin 0.0 1.2 0.01
+wrdata ./dc_line.txt v(vout1) v(vout2)
+quit
+.endc
+.end

@@ -1,0 +1,45 @@
+* TB1: Nominal DC & IQ + Min Supply
+.include "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/design.ngspice"
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" cap_mim
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+
+.include "../ldo_core.inc"
+.temp 27
+
+* Instance A: Nominal unloaded (VIN=0.6V, VREF=0.5V, IL=0)
+VinA vinA 0 DC 0.6
+VrefA vrefA 0 DC 0.5
+IbiasA ibA 0 DC 1n
+XdutA vinA 0 vrefA ibA voutA voutA bd_cl_ldo
+ClA voutA 0 10p
+
+* Instance B: Nominal 1uA load (VIN=0.6V, VREF=0.5V, IL=1uA)
+VinB vinB 0 DC 0.6
+VrefB vrefB 0 DC 0.5
+IbiasB ibB 0 DC 1n
+XdutB vinB 0 vrefB ibB voutB voutB bd_cl_ldo
+IlB voutB 0 DC 1u
+ClB voutB 0 10p
+
+* Instance C: Minimum supply (VIN=0.4V, VREF=0.3V, IL=1uA)
+VinC vinC 0 DC 0.4
+VrefC vrefC 0 DC 0.3
+IbiasC ibC 0 DC 1n
+XdutC vinC 0 vrefC ibC voutC voutC bd_cl_ldo
+IlC voutC 0 DC 1u
+ClC voutC 0 10p
+
+.control
+op
+let iq_total_nA = -i(VinA)*1e9
+let iq_internal_nA = (-i(VinA) - 1e-9)*1e9
+let vout_nom_mV = v(voutB)*1e3
+let vout_unloaded_mV = v(voutA)*1e3
+let iref_pA = -i(VrefB)*1e12
+let vout_min_mV = v(voutC)*1e3
+let iq_min_nA = (-i(VinC) - 1e-6)*1e9
+echo "RESULT_TB1" $&iq_total_nA $&iq_internal_nA $&vout_nom_mV $&vout_unloaded_mV $&iref_pA $&vout_min_mV $&iq_min_nA
+quit
+.endc
+.end

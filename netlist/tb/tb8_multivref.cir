@@ -1,0 +1,41 @@
+* TB8: Multi-VREF Line Transfer (Paper Fig. 6a)
+.include "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/design.ngspice"
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" cap_mim
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+
+.include "../ldo_core.inc"
+.temp 27
+
+Vin vin 0 DC 0.6
+Vref1 r1 0 DC 0.1
+Vref2 r2 0 DC 0.2
+Vref3 r3 0 DC 0.3
+Vref4 r4 0 DC 0.4
+Vref5 r5 0 DC 0.5
+I1 ib1 0 DC 1n
+I2 ib2 0 DC 1n
+I3 ib3 0 DC 1n
+I4 ib4 0 DC 1n
+I5 ib5 0 DC 1n
+I5h ib5h 0 DC 1n
+X1 vin 0 r1 ib1 vo1 vo1 bd_cl_ldo
+X2 vin 0 r2 ib2 vo2 vo2 bd_cl_ldo
+X3 vin 0 r3 ib3 vo3 vo3 bd_cl_ldo
+X4 vin 0 r4 ib4 vo4 vo4 bd_cl_ldo
+X5 vin 0 r5 ib5 vo5 vo5 bd_cl_ldo
+X5h vin 0 r5 ib5h vo5h vo5h bd_cl_ldo
+Il1 vo1 0 DC 100n
+Il2 vo2 0 DC 100n
+Il3 vo3 0 DC 100n
+Il4 vo4 0 DC 100n
+Il5 vo5 0 DC 100n
+Il5h vo5h 0 DC 500u
+
+.control
+set wr_vecnames
+dc Vin 1.0 0.0 -0.01
+wrdata ./dc_line_multivref.txt v(vo1) v(vo2) v(vo3) v(vo4) v(vo5) v(vo5h)
+quit
+.endc
+.end

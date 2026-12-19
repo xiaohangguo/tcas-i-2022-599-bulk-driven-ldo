@@ -1,0 +1,24 @@
+{
+  "challenge_id": "TCAS-I-2022-599",
+  "challenge_level": "L1",
+  "toolchain": {
+    "container": "Ubuntu 24.04 Docker (eda-osic)",
+    "simulator": "ngspice-42",
+    "schematic_layout_tools": [
+      "xschem 3.4.4",
+      "klayout 0.28.16",
+      "magic 8.3.105"
+    ],
+    "pdk_manager": "volare 0.20.6",
+    "pdk": "gf180mcuD (c6d73a35f524070e85faff4a6a9eef49553ebc2b)"
+  },
+  "artifacts": {
+    "final_netlist": "netlist/ldo_core.inc",
+    "testbenches": "netlist/tb/",
+    "trajectory": "results/trajectory.json",
+    "verification_script": "scripts/run_final_real_pdk.py",
+    "result_json": "results/result.json",
+    "metrics_json": "results/metrics.json",
+    "design_report": "docs/report.md"
+  }
+}

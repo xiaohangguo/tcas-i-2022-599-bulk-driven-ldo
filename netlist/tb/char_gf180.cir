@@ -1,0 +1,32 @@
+* Characterize GF180MCU pfet_03v3 and nfet_03v3 at 0.6V / 0.4V operation
+.include "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/design.ngspice"
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+
+Vdd vdd 0 DC 0.6
+Vout1 out1 0 DC 0.5
+Vout2 out2 0 DC 0.5
+Vout3 out3 0 DC 0.5
+* 1. Pass PMOS (total W=900u as W=45u m=20) at Vsg=0.6V, Vsd=0.1V
+Xmp_1u   out1 0 vdd vdd pfet_03v3 W=45u L=1u m=20
+Xmp_028u out2 0 vdd vdd pfet_03v3 W=45u L=0.28u m=20
+* Leakage at Vsg=0 (MBout check: total W=400u as W=40u m=10, L=0.28u, Vsd=0.5V, Vsg=0)
+Xmbout   0 out3 out3 out3 pfet_03v3 W=40u L=0.28u m=10
+
+* 2. BD PMOS input pair check (W=20u, L=2u, gate=0, bulk=0.5V, drain=0.1V, tail=1nA)
+Itail vdd vtail DC 1n
+Xm1b d1 0 vtail vref pfet_03v3 W=20u L=2u
+Xm2b d2 0 vtail vref pfet_03v3 W=20u L=2u
+Vd1 d1 0 DC 0.1
+Vd2 d2 0 DC 0.1
+Vref vref 0 DC 0.5
+
+* 3. NMOS subthreshold Vgs at 1nA (W=12u, L=2u)
+Inmos vdd g_n DC 1n
+Xmn g_n g_n 0 0 nfet_03v3 W=12u L=2u
+
+.control
+op
+print i(Vout1) i(Vout2) i(Vout3) v(vtail) v(g_n)
+quit
+.endc
+.end

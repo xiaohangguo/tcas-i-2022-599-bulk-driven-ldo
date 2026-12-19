@@ -1,0 +1,29 @@
+* TB2: Stability Loop Gain (IL=0uA)
+.include "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/design.ngspice"
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" cap_mim
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+
+.include "../ldo_core.inc"
+.temp 27
+
+Vin vin 0 DC 0.6
+Vref vref 0 DC 0.5
+Ibias ib 0 DC 1n
+Xdut vin 0 vref ib vout fb_in bd_cl_ldo
+Lbrk vout fb_in 1e12
+Cinj fb_in vac 1e12
+Vac vac 0 DC 0 AC 1
+Il vout 0 DC 0
+Cl vout 0 10p
+.nodeset v(vout)=0.5 v(fb_in)=0.5 v(xdut.voea)=0.1
+
+.control
+set wr_vecnames
+ac dec 40 0.01 10meg
+let h_re = real(-v(vout)/v(fb_in))
+let h_im = imag(-v(vout)/v(fb_in))
+wrdata ./loop_0uA.txt h_re h_im
+quit
+.endc
+.end

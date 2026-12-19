@@ -1,0 +1,29 @@
+* TB5: PSR (IL=0 and IL=500uA)
+.include "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/design.ngspice"
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" cap_mim
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+
+.include "../ldo_core.inc"
+.temp 27
+
+Vin vin 0 DC 0.6 AC 1
+Vref vref 0 DC 0.5
+Ibias1 ib1 0 DC 1n
+Xdut1 vin 0 vref ib1 vout1 vout1 bd_cl_ldo
+Cl1 vout1 0 10p
+
+Ibias2 ib2 0 DC 1n
+Xdut2 vin 0 vref ib2 vout2 vout2 bd_cl_ldo
+Il2 vout2 0 DC 500u
+Cl2 vout2 0 10p
+
+.control
+set wr_vecnames
+ac dec 20 0.1 1meg
+let psr0 = db(v(vout1))
+let psr500 = db(v(vout2))
+wrdata ./psr.txt psr0 psr500
+quit
+.endc
+.end

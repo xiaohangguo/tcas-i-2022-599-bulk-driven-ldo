@@ -1,0 +1,25 @@
+* TB7: 0 -> 750uA -> 0uA Load Step Stability Check
+.include "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/design.ngspice"
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" typical
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" cap_mim
+.lib "$PDK_ROOT/gf180mcuD/libs.tech/ngspice/sm141064.ngspice" mimcap_typical
+
+.include "../ldo_core.inc"
+.temp 27
+.options reltol=1e-3 abstol=1e-12 vntol=1e-6 method=gear
+
+Vin vin 0 DC 0.6
+Vref vref 0 DC 0.5
+Ibias ib 0 DC 1n
+Xdut vin 0 vref ib vout vout bd_cl_ldo
+Vsense vout vout_il DC 0
+Il vout_il 0 PULSE(0u 750u 0.5m 1u 1u 3.0m 7m)
+Cl vout 0 10p
+
+.control
+set wr_vecnames
+tran 3u 5.5m
+wrdata ./tran_0_750uA.txt v(vout) i(Vsense)
+quit
+.endc
+.end
